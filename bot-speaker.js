@@ -1237,28 +1237,28 @@ for (let idx = 0; idx < obj.speakingTimeLine.length; idx++) {
     }
 }
 
-modifiedObj.speakingTimeLine.sort((a, b) => (a.end == b.end ? b.start - a.start : a.end - b.end));
-
-for (let i = 0; i < modifiedObj.speakingTimeLine.length - 1; i++) {
-    if (modifiedObj.speakingTimeLine[i].end >= modifiedObj.speakingTimeLine[i + 1].start) {
-        // console.log(modifiedObj.speakingTimeLine[i]);
-        // console.log(modifiedObj.speakingTimeLine[i + 1]);
-        // console.log(modifiedObj.speakingTimeLine[i].end - modifiedObj.speakingTimeLine[i + 1].start);
-
-        // fully intersect
-        if (modifiedObj.speakingTimeLine[i].start >= modifiedObj.speakingTimeLine[i + 1].start) {
-            modifiedObj.speakingTimeLine[i].start = modifiedObj.speakingTimeLine[i].end = -1;
-        } else {
-            // right intersect
-            // modifiedObj.speakingTimeLine[i + 1].start = modifiedObj.speakingTimeLine[i].end + 1;
-            modifiedObj.speakingTimeLine[i].end = modifiedObj.speakingTimeLine[i+1].start - 1;
-        }
-    }
-}
+// modifiedObj.speakingTimeLine.sort((a, b) => (a.end == b.end ? b.start - a.start : a.end - b.end));
 
 // for (let i = 0; i < modifiedObj.speakingTimeLine.length - 1; i++) {
-//     modifiedObj.speakingTimeLine[i].end = Math.min(modifiedObj.speakingTimeLine[i].end, modifiedObj.speakingTimeLine[i + 1].start - 1);
+//     if (modifiedObj.speakingTimeLine[i].end >= modifiedObj.speakingTimeLine[i + 1].start) {
+//         // console.log(modifiedObj.speakingTimeLine[i]);
+//         // console.log(modifiedObj.speakingTimeLine[i + 1]);
+//         // console.log(modifiedObj.speakingTimeLine[i].end - modifiedObj.speakingTimeLine[i + 1].start);
+
+//         // fully intersect
+//         if (modifiedObj.speakingTimeLine[i].start >= modifiedObj.speakingTimeLine[i + 1].start) {
+//             modifiedObj.speakingTimeLine[i].start = modifiedObj.speakingTimeLine[i].end = -1;
+//         } else {
+//             // right intersect
+//             // modifiedObj.speakingTimeLine[i + 1].start = modifiedObj.speakingTimeLine[i].end + 1;
+//             modifiedObj.speakingTimeLine[i].end = modifiedObj.speakingTimeLine[i+1].start - 1;
+//         }
+//     }
 // }
+
+for (let i = 0; i < modifiedObj.speakingTimeLine.length - 1; i++) {
+    modifiedObj.speakingTimeLine[i].end = Math.min(modifiedObj.speakingTimeLine[i].end, modifiedObj.speakingTimeLine[i + 1].start - 1);
+}
 
 // for (let i = 0; i < 5; i++) {
 //     console.log(modifiedObj.speakingTimeLine[i]);
@@ -1325,13 +1325,13 @@ for (const document of modifiedTransObj.data.speakerLibrary) {
     documentIDMap[document.documentID] = document.speakerID;
 }
 
-// for (let i = 0; i < modifiedTransObj.data.slate.length - 1; i += 2) {
-//     console.log("Speaker : ", idMap[documentIDMap[modifiedTransObj.data.slate[i].person]]);
-//     let text = "";
-//     for (const paragraph of modifiedTransObj.data.slate[i + 1].children) {
-//         text += paragraph.text;
-//     }
-//     console.log(text, "\n");
-// }
+for (let i = 0, j = 1; i < modifiedTransObj.data.slate.length - 1; i += 2, j++) {
+    console.log("Speaker : ", idMap[documentIDMap[modifiedTransObj.data.slate[i].person]], " " + j);
+    let text = "";
+    for (const paragraph of modifiedTransObj.data.slate[i + 1].children) {
+        text += paragraph.text;
+    }
+    console.log(text, "\n");
+}
 
-console.log(modifiedTransObj.data.slate.length / 2);
+// console.log(modifiedTransObj.data.slate.length / 2);
