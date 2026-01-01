@@ -1,4 +1,4 @@
-const transObj = require("./transcription");
+const transcription = require("./transcription");
 
 const obj = {
     participants: [
@@ -1241,31 +1241,17 @@ modifiedObj.speakingTimeLine.sort((a, b) => (a.end == b.end ? b.start - a.start 
 
 for (let i = 0; i < modifiedObj.speakingTimeLine.length - 1; i++) {
     if (modifiedObj.speakingTimeLine[i].end >= modifiedObj.speakingTimeLine[i + 1].start) {
-        // console.log(modifiedObj.speakingTimeLine[i]);
-        // console.log(modifiedObj.speakingTimeLine[i + 1]);
-        // console.log(modifiedObj.speakingTimeLine[i].end - modifiedObj.speakingTimeLine[i + 1].start);
-
         // fully intersect
         if (modifiedObj.speakingTimeLine[i].start >= modifiedObj.speakingTimeLine[i + 1].start) {
-            modifiedObj.speakingTimeLine[i].start = modifiedObj.speakingTimeLine[i].end = -1;
-        } else {
-            // right intersect
-            // modifiedObj.speakingTimeLine[i + 1].start = modifiedObj.speakingTimeLine[i].end + 1;
-            modifiedObj.speakingTimeLine[i].end = modifiedObj.speakingTimeLine[i+1].start - 1;
+            modifiedObj.speakingTimeLine[i] = undefined;
+            continue;
         }
+        modifiedObj.speakingTimeLine[i].end = modifiedObj.speakingTimeLine[i + 1].start - 1;
     }
 }
 
-// for (let i = 0; i < modifiedObj.speakingTimeLine.length - 1; i++) {
-//     modifiedObj.speakingTimeLine[i].end = Math.min(modifiedObj.speakingTimeLine[i].end, modifiedObj.speakingTimeLine[i + 1].start - 1);
-// }
-
-// for (let i = 0; i < 5; i++) {
-//     console.log(modifiedObj.speakingTimeLine[i]);
-// }
-
 const modifiedTransObj = {};
-modifiedTransObj.type = transObj.type;
+modifiedTransObj.type = transcription.type;
 modifiedTransObj.data = {
     speakerDictionary: [],
     speakerLibrary: [],
@@ -1277,33 +1263,36 @@ let idCount = 0;
 const nameMap = {};
 
 for (let len1 = 0; len1 < modifiedObj.speakingTimeLine.length; len1++) {
+    if (!modifiedObj.speakingTimeLine[i]) continue;
+
     const end = modifiedObj.speakingTimeLine[len1].end;
     const speakerName = modifiedObj.speakingTimeLine[len1].name;
-    // if (end == -1) continue;
-
-    if (len2 >= transObj.data.slate.length) {
+    if (len2 >= transcription.data.slate.length) {
         break;
     }
 
-    const speakObj = transObj.data.slate[len2];
-    const paragraphObj = transObj.data.slate[len2 + 1];
+    const speakObj = transcription.data.slate[len2];
+    const paragraphObj = transcription.data.slate[len2 + 1];
     if (speakObj.time > end) continue;
     len2 += 2;
-    while (len2 + 1 < transObj.data.slate.length) {
-        let paragraphChild = transObj.data.slate[len2 + 1].children;
+    while (len2 + 1 < transcription.data.slate.length) {
+        let paragraphChild = transcription.data.slate[len2 + 1].children;
         let flag = true;
         for (let idx = 0; idx < paragraphChild.length; idx++) {
             if (Math.floor(paragraphChild[idx]?.timeStamp) <= end) {
                 paragraphObj.children.push(paragraphChild[idx]);
             } else {
                 flag = false;
-                transObj.data.slate[len2 + 1].children = paragraphChild.slice(idx);
+                transcription.data.slate[len2 + 1].children = paragraphChild.slice(idx);
                 break;
             }
         }
         if (flag) len2 += 2;
         else break;
     }
+
+    // speakObj.zoom = modifiedObj.speakingTimeLine[len1];
+
     modifiedTransObj.data.slate.push(speakObj, paragraphObj);
     let speakerId = "";
     if (nameMap[speakerName]) speakerId = nameMap[speakerName];
@@ -1325,13 +1314,15 @@ for (const document of modifiedTransObj.data.speakerLibrary) {
     documentIDMap[document.documentID] = document.speakerID;
 }
 
-// for (let i = 0; i < modifiedTransObj.data.slate.length - 1; i += 2) {
-//     console.log("Speaker : ", idMap[documentIDMap[modifiedTransObj.data.slate[i].person]]);
-//     let text = "";
-//     for (const paragraph of modifiedTransObj.data.slate[i + 1].children) {
-//         text += paragraph.text;
-//     }
-//     console.log(text, "\n");
-// }
+for (let i = 0, j = 1; i < modifiedTransObj.data.slate.length - 1; i += 2, j++) {
+    console.log("Speaker : ", idMap[documentIDMap[modifiedTransObj.data.slate[i].person]], " " + j);
+    // console.log(modifiedTransObj.data.slate[i].zoom, "\n");
 
-console.log(modifiedTransObj.data.slate.length / 2);
+    let text = "";
+    for (const paragraph of modifiedTransObj.data.slate[i + 1].children) {
+        text += paragraph.text;
+    }
+    console.log(text, "\n");
+}
+
+// console.log(modifiedTransObj.data.slate.length / 2);

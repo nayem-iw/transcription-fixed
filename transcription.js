@@ -112046,4 +112046,26 @@ const transObj = {
     },
 };
 
+// const documentIDMap = {};
+// for (const document of transObj.data.speakerLibrary) {
+//     documentIDMap[document.documentID] = document.speakerID;
+// }
+
+// const idMap = {};
+// for (const speaker of transObj.data.speakerDictionary) {
+//     idMap[speaker.id] = speaker.name; 
+// }
+
+// for (let i = 0, j = 1; i < transObj.data.slate.length - 1; i += 2, j++) {
+//     console.log("Speaker : ", idMap[documentIDMap[transObj.data.slate[i].person]], " " + j);
+
+//     // console.log(transObj.data.slate[i].zoom, "\n");
+
+//     let text = "";
+//     for (const paragraph of transObj.data.slate[i + 1].children) {
+//         text += paragraph.text;
+//     }
+//     console.log(text, "\n");
+// }
+
 module.exports = transObj;
